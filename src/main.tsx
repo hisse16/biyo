@@ -39,8 +39,6 @@ function App() {
   const [micState, setMicState] = useState<"idle" | "asking" | "ready" | "denied">("idle");
   const [pickedFiles, setPickedFiles] = useState<string[]>([]);
   const [showFilePicker, setShowFilePicker] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const logId = useRef(0);
 
   const addLog = (text: string, tone: LogLine["tone"] = "muted") => {
@@ -91,53 +89,34 @@ function App() {
     return () => { cancelled = true; };
   }, [started]);
 
-  useEffect(() => {
-    if (cameraOpen && videoRef.current && streamRef.current) videoRef.current.srcObject = streamRef.current;
-  }, [cameraOpen]);
-
-  useEffect(() => () => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-  }, []);
-
   const startExperience = async () => {
     setStarted(true);
     addLog("Kullanıcı tarafından başlatıldı.", "good");
     try { await document.documentElement.requestFullscreen?.(); } catch { /* Tam ekran isteği reddedilebilir. */ }
   };
 
+  // Kamera ve mikrofon bölümleri yalnızca görsel efekttir; cihaz izinleri istenmez.
   const requestCamera = async () => {
     setCameraState("asking");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      streamRef.current = stream;
-      setCameraState("ready");
-      setCameraOpen(true);
-      addLog("Kamera izni verildi. Görüntü yalnızca bu ekranda gösteriliyor.", "good");
-    } catch {
-      setCameraState("denied");
-      addLog("Kamera izni verilmedi veya kullanılamıyor.", "warn");
-    }
+    addLog("KAMERA MODÜLÜ: görsel efekt hazırlanıyor...", "warn");
+    await wait(1500);
+    setCameraState("ready");
+    setCameraOpen(true);
+    addLog("Kamera ekranı simülasyonu başlatıldı. Gerçek kamera kullanılmıyor.", "good");
   };
 
   const stopCamera = () => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
     setCameraOpen(false);
     setCameraState("idle");
-    addLog("Kamera akışı durduruldu.", "muted");
+    addLog("Kamera efekti kapatıldı.", "muted");
   };
 
   const requestMic = async () => {
     setMicState("asking");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      stream.getTracks().forEach((track) => track.stop());
-      setMicState("ready");
-      addLog("Mikrofon izni test edildi; ses kaydedilmedi ve akış kapatıldı.", "good");
-    } catch {
-      setMicState("denied");
-      addLog("Mikrofon izni verilmedi veya kullanılamıyor.", "warn");
-    }
+    addLog("MİKROFON MODÜLÜ: demo kontrolü...", "warn");
+    await wait(900);
+    setMicState("ready");
+    addLog("Mikrofon erişimi animasyonu tamamlandı; gerçek mikrofon açılmadı.", "good");
   };
 
   const pickFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -212,12 +191,12 @@ function App() {
             <div className="lower-grid">
               <div className="panel permission-panel">
                 <div className="panel-head"><div><span className="panel-index">03</span><h3>İzin kontrolleri</h3></div><span className="panel-tag">OPTIONAL</span></div>
-                <p className="panel-description">Bu kontroller isteğe bağlıdır. Tarayıcı izin penceresi açılır; görüntü veya ses kaydedilmez.</p>
+                <p className="panel-description">Bu bölümdeki kamera ve mikrofon ekranları tamamen görsel simülasyondur. Tarayıcıdan izin istenmez; cihazlar açılmaz.</p>
                 <div className="permission-actions">
-                  <button onClick={cameraOpen ? stopCamera : requestCamera} className="permission-button"><span>▣</span><strong>{cameraOpen ? "Kamerayı kapat" : "Kamera testi"}</strong><small>{cameraState === "ready" ? "İZİN VERİLDİ" : cameraState === "denied" ? "ERİŞİM YOK" : "İZİN İSTE"}</small></button>
-                  <button onClick={requestMic} className="permission-button"><span>◖</span><strong>Mikrofon testi</strong><small>{micState === "ready" ? "TEST EDİLDİ" : micState === "denied" ? "ERİŞİM YOK" : "İZİN İSTE"}</small></button>
+                  <button onClick={cameraOpen ? stopCamera : requestCamera} className="permission-button"><span>▣</span><strong>{cameraOpen ? "Kamera ekranını kapat" : "Kamera erişimini başlat"}</strong><small>{cameraState === "ready" ? "GÖRSEL EFEKT AKTİF" : cameraState === "asking" ? "BAŞLATILIYOR..." : "SİMÜLASYONU ÇALIŞTIR"}</small></button>
+                  <button onClick={requestMic} className="permission-button"><span>◖</span><strong>Mikrofon efekti</strong><small>{micState === "ready" ? "DEMO TAMAMLANDI" : micState === "asking" ? "KONTROL EDİLİYOR..." : "GÖRSEL DEMO"}</small></button>
                 </div>
-                {cameraOpen && <div className="camera-preview"><video ref={videoRef} autoPlay muted playsInline /><span>CANLI ÖNİZLEME · YALNIZCA BU CİHAZDA</span></div>}
+                {cameraOpen && <div className="camera-preview fake-camera"><div className="fake-camera-screen"><div className="camera-corner corner-tl" /><div className="camera-corner corner-tr" /><div className="camera-corner corner-bl" /><div className="camera-corner corner-br" /><div className="camera-scanline" /><div className="camera-center"><span className="camera-lens">◉</span><strong>VIDEO FEED SIMULATION</strong><small>NO SIGNAL SOURCE · VISUAL EFFECT ONLY</small></div><span className="camera-rec"><i /> REC</span><span className="camera-timecode">00:00:08:24</span></div><span>CAMERA VIEW · ANİMASYON · GERÇEK GÖRÜNTÜ DEĞİL</span></div>}
               </div>
               <div className="panel log-panel">
                 <div className="panel-head"><div><span className="panel-index">04</span><h3>Sistem günlüğü</h3></div><span className="panel-tag">LIVE LOG</span></div>
@@ -229,7 +208,7 @@ function App() {
         </div>
       )}
 
-      {revealed && <div className="reveal-overlay"><div className="reveal-card"><div className="reveal-stamp">SIMULATION COMPLETE</div><div className="reveal-symbol">!</div><p className="kicker">SECURITY REPORT / FINAL</p><h2>Bir şey yakaladık.</h2><p className="reveal-copy">Bu kadar ciddi görünen sistemin tek amacı seni biraz işletmekti. 😄<br />Bilgisayarında hiçbir dosya taranmadı, değiştirilmedi veya gönderilmedi.</p><img src="/trol.png" alt="Trol sürprizi" className="troll-image" /><strong className="signature">— Hilmi Selim</strong><button className="primary-button" onClick={() => window.location.reload()}>TEKRAR OYNA ↻</button></div></div>}
+      {revealed && <div className="reveal-overlay"><div className="reveal-card"><div className="reveal-stamp">SIMULATION COMPLETE</div><div className="reveal-symbol">!</div><p className="kicker">SECURITY REPORT / FINAL</p><h2>Bir şey yakaladık.</h2><p className="reveal-copy">Bu kadar ciddi görünen sistemin tek amacı seni biraz işletmekti. 😄<br />Kameran ve mikrofonun hiç açılmadı. Ekrandaki kamera görüntüsü tamamen animasyondu. Dosyaların taranmadı, değiştirilmedi veya gönderilmedi.</p><img src="/trol.png" alt="Trol sürprizi" className="troll-image" /><strong className="signature">— Hilmi Selim</strong><button className="primary-button" onClick={() => window.location.reload()}>TEKRAR OYNA ↻</button></div></div>}
 
       {showFilePicker && <div className="modal-backdrop"><div className="file-modal"><button className="modal-close" onClick={() => setShowFilePicker(false)}>×</button><p className="kicker">LOCAL FILE PICKER</p><h3>Dosyaları kendin seç</h3><p>Yalnızca seçtiğin dosyaların adları gösterilir. Dosya içerikleri okunmaz veya yüklenmez.</p><input type="file" multiple onChange={pickFiles} /><button className="subtle-button" onClick={() => setShowFilePicker(false)}>VAZGEÇ</button></div></div>}
       <footer className="footer"><span>BLACKBOX LAB <b>•</b> INTERACTIVE DEMO</span><span>SIMULATED EVENTS ONLY</span></footer>
