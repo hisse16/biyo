@@ -1,15 +1,219 @@
-import React,{useEffect,useRef,useState}from"react";
-import{createRoot}from"react-dom/client";
-import"./index.css";
-type Event={text:string;delay:number;kind?:string};
-const events:Event[]=[{text:"Ödev yükleniyor...",delay:2200},{text:"Dosyalar kontrol ediliyor...",delay:2200},{text:"İçerik hazırlanıyor...",delay:2200},{text:"Fotosentez modülü başlatılıyor...",delay:2400},{text:"Hazır.",delay:1600},{text:"Bir dakika...",delay:1800},{text:"Gerçekten ödevi açtınız.",delay:2200},{text:"İyi.",delay:1500},{text:"Saat ${clock}.",delay:1900},{text:"Bu arada...",delay:1700},{text:"Buraya kadar gelmeniz gerekiyordu.",delay:2200},{text:"Çünkü birazdan ödev yerine başka bir şey göreceksiniz.",delay:2600},{text:"Ama merak etmeyin.",delay:1700},{text:"Beklemek tamamen sizin seçiminiz.",delay:1900},{text:"Hem de dakikalardır bekliyorsunuz.",delay:2200},{text:"Hâlâ bir şey öğrenemediniz.",delay:2300},{text:"Fotosentez hakkında sıfır bilgi.",delay:2200},{text:"Ama en azından sabrınızı test ediyorum.",delay:2300},{text:"Ve sabrınız gerçekten etkileyici.",delay:2000},{text:"Çünkü hâlâ kapatmadınız.",delay:2200},{text:"Şimdi bilgisayarınızda bazı şeyler oluyor gibi görünecek.",delay:2500,kind:"system"},{text:"Tarayıcı oturumu kontrol ediliyor...",delay:2200,kind:"system"},{text:"Açık sekmeler inceleniyor...",delay:2200,kind:"system"},{text:"Bu sekme bulundu.",delay:2100,kind:"warning"},{text:"Evet, bu sekme.",delay:1800},{text:"Hâlâ buradasınız.",delay:2100},{text:"Boşuna beklediğinizi söylemiştim.",delay:2300},{text:"Ama şimdi kapatırsanız bütün bu bekleyiş gerçekten boşa gidecek.",delay:2700},{text:"O yüzden biraz daha bekleyeceksiniz.",delay:2200},{text:"3",delay:1100,kind:"count"},{text:"2",delay:1100,kind:"count"},{text:"1",delay:1300,kind:"count"},{text:"BAĞLANTI KESİLDİ",delay:2500,kind:"alarm"},{text:"...",delay:1600},{text:"Evet.",delay:1500},{text:"Bunca dakika beklediniz.",delay:2100},{text:"Ve sonunda...",delay:1800},{text:"...ödev falan açılmadı.",delay:2300},{text:"Çünkü ben size gerçek ödevi göstereceğimi hiç söylemedim.",delay:2700},{text:"Önceki ödevi size özellikle göstermiştim.",delay:2300},{text:"Sadece merak edip tekrar geleceğinizi görmek için.",delay:2600},{text:"Ve geldiniz.",delay:1800},{text:"Hem de isteyerek.",delay:1900},{text:"TUZAĞIMA DÜŞTÜNÜZ.",delay:3200,kind:"trap"},{text:"Şimdi son bir şey.",delay:2100},{text:"HANGİNİZ AÇTIYSA",delay:1700,kind:"final"},{text:"BANA MESAJ ATSIN.",delay:2200,kind:"final"},{text:"Gönderen: Hilmi Selim Şen",delay:0,kind:"signature"}];
-function sound(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return()=>{};const c=new C(),m=c.createGain();m.gain.value=.045;m.connect(c.destination);const d=c.createOscillator(),g=c.createGain();d.type="sine";d.frequency.value=49;g.gain.value=.18;d.connect(g).connect(m);d.start();let n=0;const t=setInterval(()=>{n++;const o=c.createOscillator(),x=c.createGain();o.type=n%4===0?"triangle":"sine";o.frequency.value=n%4===0?98:62;x.gain.value=.13;x.gain.exponentialRampToValueAtTime(.001,c.currentTime+.5);o.connect(x).connect(m);o.start();o.stop(c.currentTime+.5)},1250);return()=>{clearInterval(t);d.stop();c.close()}};
-function App(){const[start,setStart]=useState(false),[idx,setIdx]=useState(0),[shown,setShown]=useState<string[]>([]),[progress,setProgress]=useState(0),[desktop,setDesktop]=useState(false),[glitch,setGlitch]=useState(false),[clock,setClock]=useState("");const stop=useRef<(()=>void)|null>(null);
-useEffect(()=>{if(!start||idx>=events.length)return;const e=events[idx];setProgress(0);const tick=setInterval(()=>setProgress(p=>Math.min(100,p+1000/e.delay*100)),100);const timer=setTimeout(()=>{setShown(s=>[...s,e.text]);setIdx(i=>i+1)},e.delay);if(e.kind==="system"||e.kind==="warning")setDesktop(true);if(e.kind==="alarm"||e.kind==="trap"){setGlitch(true);setTimeout(()=>setGlitch(false),450)}return()=>{clearInterval(tick);clearTimeout(timer)}},[start,idx]);
-useEffect(()=>{if(!start)return;const u=()=>setClock(new Intl.DateTimeFormat("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date()));u();const t=setInterval(u,1000);return()=>clearInterval(t)},[start]);useEffect(()=>{if(start)document.title=idx>15?"DİKKAT":"Fotosentez | İnteraktif Ödev"},[start,idx]);
-const begin=async()=>{setStart(true);stop.current=sound();try{await document.documentElement.requestFullscreen?.()}catch{}};
-if(!start)return <main className="intro"><div className="sheet"><div className="tag">BİYOLOJİ • İNTERAKTİF ÖDEV</div><h1>Fotosentez</h1><p>Fotosentezin gerçekleşme sürecini incelemek için aşağıdaki bölümü açın.</p><button onClick={begin}>Ödevi Aç</button><span>İnteraktif içerik yükleniyor...</span></div></main>;
-const current=events[Math.max(0,idx-1)];
-const renderedShown=shown.map(x=>x==="Saat ${clock}."?"Saat "+clock+".":x);
-return <main className={`scene ${current?.kind||""} ${desktop?"desktopMode":""} ${glitch?"glitch":""}`}>{desktop&&<div className="fakeDesktop"><div className="fakeWindow"><div className="titlebar">Görev Yöneticisi <b>— □ ×</b></div><div className="inside"><strong>Arka plan işlemleri</strong><div>Ödev doğrulama <em>%{Math.min(100,Math.floor(idx/events.length*100))}</em></div><div>Tarayıcı oturumu <em>aktif</em></div><div>Güvenlik denetimi <em>inceleniyor</em></div></div></div><div className="barBottom">⊞　 Ödev　　Tarayıcı　　Görev Yöneticisi　　{clock}</div></div>}<div className="noise"/><section className="story"><div className="tiny">PHOTOSYNTHESIS.EXE　•　SESSION ACTIVE</div>{renderedShown.slice(-5).map((x,i)=><p key={shown.length-5+i} className={i===4?"latest":""}>{x}</p>)}{idx<events.length&&<div className="loading"><i style={{width:progress+"%"}}/></div>}{idx>=events.length&&<div className="finalImage"><img src="/trol.png" alt=""/></div>}</section></main>}
-createRoot(document.getElementById("root")!).render(<App/>);
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+
+type Stage = { label: string; detail: string; duration: number };
+type LogLine = { id: number; text: string; tone: "muted" | "good" | "warn" | "bad" };
+
+const stages: Stage[] = [
+  { label: "Oturum başlatılıyor", detail: "Tarayıcı oturumu hazırlanıyor", duration: 1100 },
+  { label: "İstemci bilgileri okunuyor", detail: "Ekran ve tarayıcı özellikleri kontrol ediliyor", duration: 1450 },
+  { label: "Örnek dosya dizini oluşturuluyor", detail: "Demo dosya listesi hazırlanıyor", duration: 1650 },
+  { label: "Bütünlük kontrolü", detail: "Simülasyon imzaları karşılaştırılıyor", duration: 1500 },
+  { label: "Güvenlik raporu hazırlanıyor", detail: "Sonuçlar bir araya getiriliyor", duration: 1250 },
+];
+
+const demoFiles = [
+  ["Documents", "odev_son_v7.docx", "DOCX"],
+  ["Desktop", "sunum_final_gercek_final.pptx", "PPTX"],
+  ["Downloads", "bilinmeyen_dosya.zip", "ZIP"],
+  ["Pictures", "en_iyi_fotom.jpg", "JPG"],
+  ["Documents", "yapilacaklar.txt", "TXT"],
+  ["Downloads", "oyun_kurulum.exe", "EXE"],
+  ["Desktop", "bunu_silme.txt", "TXT"],
+  ["Music", "gizli_playlist.mp3", "MP3"],
+];
+
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+function App() {
+  const [started, setStarted] = useState(false);
+  const [stageIndex, setStageIndex] = useState(-1);
+  const [logs, setLogs] = useState<LogLine[]>([]);
+  const [fileIndex, setFileIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [clock, setClock] = useState("--:--:--");
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraState, setCameraState] = useState<"idle" | "asking" | "ready" | "denied">("idle");
+  const [micState, setMicState] = useState<"idle" | "asking" | "ready" | "denied">("idle");
+  const [pickedFiles, setPickedFiles] = useState<string[]>([]);
+  const [showFilePicker, setShowFilePicker] = useState(false);
+  const logId = useRef(0);
+
+  const addLog = (text: string, tone: LogLine["tone"] = "muted") => {
+    logId.current += 1;
+    setLogs((current) => [...current.slice(-7), { id: logId.current, text, tone }]);
+  };
+
+  const browserName = useMemo(() => {
+    const ua = navigator.userAgent;
+    if (ua.includes("Edg/")) return "Microsoft Edge";
+    if (ua.includes("Chrome/")) return "Google Chrome";
+    if (ua.includes("Firefox/")) return "Mozilla Firefox";
+    if (ua.includes("Safari/")) return "Safari";
+    return "Bilinmeyen tarayıcı";
+  }, []);
+
+  useEffect(() => {
+    const update = () => setClock(new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date()));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!started || revealed) return;
+    let cancelled = false;
+    const run = async () => {
+      for (let i = 0; i < stages.length; i += 1) {
+        if (cancelled) return;
+        setStageIndex(i);
+        setProgress(0);
+        addLog(stages[i].detail, i === 0 ? "good" : "muted");
+        const steps = 24;
+        for (let p = 1; p <= steps; p += 1) {
+          await wait(stages[i].duration / steps);
+          if (cancelled) return;
+          setProgress(Math.round((p / steps) * 100));
+        }
+        if (i === 2) addLog("Not: Dosya satırları örnek veridir; cihaz taranmıyor.", "warn");
+      }
+      if (!cancelled) {
+        addLog("Simülasyon tamamlandı.", "good");
+        await wait(900);
+        if (!cancelled) setRevealed(true);
+      }
+    };
+    void run();
+    return () => { cancelled = true; };
+  }, [started]);
+
+  const startExperience = async () => {
+    setStarted(true);
+    addLog("Kullanıcı tarafından başlatıldı.", "good");
+    try { await document.documentElement.requestFullscreen?.(); } catch { /* Tam ekran isteği reddedilebilir. */ }
+  };
+
+  // Kamera ve mikrofon bölümleri yalnızca görsel efekttir; cihaz izinleri istenmez.
+  const requestCamera = async () => {
+    setCameraState("asking");
+    addLog("KAMERA MODÜLÜ: görsel efekt hazırlanıyor...", "warn");
+    await wait(1500);
+    setCameraState("ready");
+    setCameraOpen(true);
+    addLog("Kamera ekranı simülasyonu başlatıldı. Gerçek kamera kullanılmıyor.", "good");
+  };
+
+  const stopCamera = () => {
+    setCameraOpen(false);
+    setCameraState("idle");
+    addLog("Kamera efekti kapatıldı.", "muted");
+  };
+
+  const requestMic = async () => {
+    setMicState("asking");
+    addLog("MİKROFON MODÜLÜ: demo kontrolü...", "warn");
+    await wait(900);
+    setMicState("ready");
+    addLog("Mikrofon erişimi animasyonu tamamlandı; gerçek mikrofon açılmadı.", "good");
+  };
+
+  const pickFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []).map((file) => file.name);
+    setPickedFiles(files);
+    setShowFilePicker(false);
+    addLog(files.length ? `${files.length} dosya kullanıcı tarafından seçildi; içerikleri okunmadı.` : "Dosya seçilmedi.", files.length ? "good" : "muted");
+  };
+
+  const visibleDemoFiles = demoFiles.slice(0, Math.min(fileIndex + 1, demoFiles.length));
+
+  useEffect(() => {
+    if (!started || stageIndex !== 2 || fileIndex >= demoFiles.length) return;
+    const timer = window.setTimeout(() => setFileIndex((value) => Math.min(value + 1, demoFiles.length)), 310);
+    return () => window.clearTimeout(timer);
+  }, [started, stageIndex, fileIndex]);
+
+  return (
+    <main className={`app-shell ${revealed ? "is-revealed" : ""}`}>
+      <div className="scanlines" />
+      <header className="topbar">
+        <div className="brand"><span className="brand-mark">◆</span><span>BLACKBOX<span className="brand-light"> / LAB</span></span></div>
+        <div className="top-status"><span className="status-dot" /> SIMULATION ENVIRONMENT <span className="top-clock">{clock}</span></div>
+      </header>
+
+      {!started ? (
+        <section className="welcome-panel">
+          <div className="eyebrow">SECURITY RESEARCH DIVISION <span>BUILD 2.6.12</span></div>
+          <div className="hero-orbit"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core">B</div><span className="orbit-cross cross-a">+</span><span className="orbit-cross cross-b">+</span></div>
+          <p className="kicker">INTERACTIVE SYSTEM CHECK</p>
+          <h1>Oturum <em>analizi</em></h1>
+          <p className="welcome-copy">Tarayıcı oturumunuz için görsel bir güvenlik simülasyonu hazırlanıyor. Devam ederek deneyimi başlatabilirsiniz.</p>
+          <button className="primary-button" onClick={startExperience}>SIMÜLASYONU BAŞLAT <span>↗</span></button>
+          <div className="welcome-foot"><span>● LOCAL VISUAL DEMO</span><span>NO FILE UPLOAD</span><span>NO DATA STORAGE</span></div>
+        </section>
+      ) : (
+        <div className="dashboard">
+          <aside className="sidebar">
+            <div className="side-label">WORKSPACE</div>
+            <div className="side-item active"><span>◈</span> Genel Bakış</div>
+            <div className="side-item"><span>▤</span> Dosya simülasyonu</div>
+            <div className="side-item"><span>⌁</span> İzin kontrolleri</div>
+            <div className="side-item"><span>⌘</span> Sistem günlüğü</div>
+            <div className="side-bottom"><div className="side-label">SESSION</div><div className="session-id">BBX-{Math.random().toString(36).slice(2, 8).toUpperCase()}</div><span className="online-label">● ACTIVE SESSION</span></div>
+          </aside>
+
+          <section className="main-content">
+            <div className="page-heading"><div><p className="kicker">LIVE CONSOLE / 01</p><h2>Güvenlik <em>merkezi</em></h2></div><div className="live-pill"><i /> LIVE SIMULATION</div></div>
+
+            <div className="metric-grid">
+              <div className="metric-card"><span>SESSION STATUS</span><strong className="metric-green">ACTIVE</strong><small>Tarayıcı oturumu açık</small></div>
+              <div className="metric-card"><span>CHECK PROGRESS</span><strong>{Math.round(((stageIndex + Math.max(0, progress / 100)) / stages.length) * 100)}<small>%</small></strong><small>Görsel kontrol akışı</small></div>
+              <div className="metric-card"><span>DEMO FILES</span><strong>{visibleDemoFiles.length.toString().padStart(2, "0")}<small> / 08</small></strong><small>Örnek kayıtlar</small></div>
+              <div className="metric-card"><span>DEVICE ACCESS</span><strong>{cameraState === "ready" || micState === "ready" ? "1" : "0"}<small> / 2</small></strong><small>İsteğe bağlı izinler</small></div>
+            </div>
+
+            <div className="content-grid">
+              <div className="panel scan-panel">
+                <div className="panel-head"><div><span className="panel-index">01</span><h3>İşlem akışı</h3></div><span className="panel-tag">AUTOMATED</span></div>
+                <div className="scan-visual"><div className="scan-ring"><div className="scan-ring-inner"><span>{stageIndex >= 0 ? Math.round(((stageIndex + progress / 100) / stages.length) * 100) : 0}%</span><small>COMPLETE</small></div></div><div className="scan-info"><strong>{stages[Math.max(0, stageIndex)]?.label ?? "Başlatılıyor"}</strong><p>{stages[Math.max(0, stageIndex)]?.detail ?? "Bekleniyor..."}</p><div className="progress-track"><i style={{ width: `${progress}%` }} /></div><small>{stageIndex + 1} / {stages.length} PHASES</small></div></div>
+                <div className="stage-list">{stages.map((stage, index) => <div className={`stage-row ${index < stageIndex ? "done" : index === stageIndex ? "current" : ""}`} key={stage.label}><span className="stage-check">{index < stageIndex ? "✓" : index === stageIndex ? "◌" : "·"}</span><span>{stage.label}</span><small>{index < stageIndex ? "DONE" : index === stageIndex ? "RUNNING" : "QUEUED"}</small></div>)}</div>
+              </div>
+
+              <div className="panel files-panel">
+                <div className="panel-head"><div><span className="panel-index">02</span><h3>Dosya kayıtları</h3></div><span className="panel-tag">DEMO DATA</span></div>
+                <p className="panel-description">Aşağıdaki isimler yalnızca animasyon için üretilmiş örneklerdir.</p>
+                <div className="file-list">{visibleDemoFiles.map(([folder, name, ext], index) => <div className="file-row" key={name}><span className="file-icon">{ext}</span><span className="file-name"><strong>{name}</strong><small>{folder} / Demo kayıt</small></span><span className="file-state">{index < fileIndex ? "INDEXED" : "READING"}</span></div>)}</div>
+                {stageIndex >= 3 && <div className="selected-files"><strong>İstersen kendi seçtiğin dosya adlarını da listeleyebilirsin.</strong><button className="subtle-button" onClick={() => setShowFilePicker(true)}>DOSYA SEÇ</button>{pickedFiles.map((file) => <small key={file}>＋ {file}</small>)}</div>}
+              </div>
+            </div>
+
+            <div className="lower-grid">
+              <div className="panel permission-panel">
+                <div className="panel-head"><div><span className="panel-index">03</span><h3>İzin kontrolleri</h3></div><span className="panel-tag">OPTIONAL</span></div>
+                <p className="panel-description">Bu bölümdeki kamera ve mikrofon ekranları tamamen görsel simülasyondur. Tarayıcıdan izin istenmez; cihazlar açılmaz.</p>
+                <div className="permission-actions">
+                  <button onClick={cameraOpen ? stopCamera : requestCamera} className="permission-button"><span>▣</span><strong>{cameraOpen ? "Kamera ekranını kapat" : "Kamera erişimini başlat"}</strong><small>{cameraState === "ready" ? "GÖRSEL EFEKT AKTİF" : cameraState === "asking" ? "BAŞLATILIYOR..." : "SİMÜLASYONU ÇALIŞTIR"}</small></button>
+                  <button onClick={requestMic} className="permission-button"><span>◖</span><strong>Mikrofon efekti</strong><small>{micState === "ready" ? "DEMO TAMAMLANDI" : micState === "asking" ? "KONTROL EDİLİYOR..." : "GÖRSEL DEMO"}</small></button>
+                </div>
+                {cameraOpen && <div className="camera-preview fake-camera"><div className="fake-camera-screen"><div className="camera-corner corner-tl" /><div className="camera-corner corner-tr" /><div className="camera-corner corner-bl" /><div className="camera-corner corner-br" /><div className="camera-scanline" /><div className="camera-center"><span className="camera-lens">◉</span><strong>VIDEO FEED SIMULATION</strong><small>NO SIGNAL SOURCE · VISUAL EFFECT ONLY</small></div><span className="camera-rec"><i /> REC</span><span className="camera-timecode">00:00:08:24</span></div><span>CAMERA VIEW · ANİMASYON · GERÇEK GÖRÜNTÜ DEĞİL</span></div>}
+              </div>
+              <div className="panel log-panel">
+                <div className="panel-head"><div><span className="panel-index">04</span><h3>Sistem günlüğü</h3></div><span className="panel-tag">LIVE LOG</span></div>
+                <div className="log-list">{logs.map((log) => <div className={`log-line ${log.tone}`} key={log.id}><span>{clock}</span><p>{log.text}</p></div>)}</div>
+                <div className="system-meta"><span>{browserName}</span><span>{window.screen.width} × {window.screen.height}</span><span>{navigator.language}</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {revealed && <div className="reveal-overlay"><div className="reveal-card"><div className="reveal-stamp">SIMULATION COMPLETE</div><div className="reveal-symbol">!</div><p className="kicker">SECURITY REPORT / FINAL</p><h2>Bir şey yakaladık.</h2><p className="reveal-copy">Bu kadar ciddi görünen sistemin tek amacı seni biraz işletmekti. 😄<br />Kameran ve mikrofonun hiç açılmadı. Ekrandaki kamera görüntüsü tamamen animasyondu. Dosyaların taranmadı, değiştirilmedi veya gönderilmedi.</p><img src="/trol.png" alt="Trol sürprizi" className="troll-image" /><strong className="signature">— Hilmi Selim</strong><button className="primary-button" onClick={() => window.location.reload()}>TEKRAR OYNA ↻</button></div></div>}
+
+      {showFilePicker && <div className="modal-backdrop"><div className="file-modal"><button className="modal-close" onClick={() => setShowFilePicker(false)}>×</button><p className="kicker">LOCAL FILE PICKER</p><h3>Dosyaları kendin seç</h3><p>Yalnızca seçtiğin dosyaların adları gösterilir. Dosya içerikleri okunmaz veya yüklenmez.</p><input type="file" multiple onChange={pickFiles} /><button className="subtle-button" onClick={() => setShowFilePicker(false)}>VAZGEÇ</button></div></div>}
+      <footer className="footer"><span>BLACKBOX LAB <b>•</b> INTERACTIVE DEMO</span><span>SIMULATED EVENTS ONLY</span></footer>
+    </main>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<App />);
