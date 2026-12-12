@@ -30,3 +30,17 @@ button{cursor:pointer}
 @keyframes rotate{to{transform:rotate(360deg)}}@keyframes slide-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes fade-in{from{opacity:0}to{opacity:1}}
 @media(max-width:900px){.dashboard{grid-template-columns:150px minmax(0,1fr)}.sidebar{padding:28px 12px}.side-bottom{left:12px;right:12px}.content-grid,.lower-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.main-content{padding:25px 18px 40px}}
 @media(max-width:580px){.topbar{height:56px;padding:0 17px}.top-status{font-size:7px;letter-spacing:.5px}.top-clock{margin-left:6px}.dashboard{display:block}.sidebar{display:none}.main-content{padding:24px 13px 40px}.page-heading h2{font-size:28px}.live-pill{font-size:7px;padding:7px}.metric-grid{gap:7px}.metric-card{padding:12px;min-height:85px}.metric-card strong{font-size:21px}.panel{padding:14px}.scan-visual{gap:12px}.scan-ring{width:85px;height:85px}.scan-ring-inner span{font-size:21px}.welcome-panel{margin-top:9vh}.welcome-foot{gap:10px;font-size:7px}.footer{padding:0 15px;font-size:7px}.system-meta{font-size:6px}.reveal-card{padding:25px 18px}.reveal-card h2{font-size:31px}}
+
+
+/* Kamera paneli: gerçek kamera akışı yerine tamamen sentetik bir görüntü. */
+.fake-camera-screen{height:190px;position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at center,#17313a 0%,#091117 48%,#030609 100%);font-family:'DM Mono',monospace}
+.fake-camera-screen:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.8%,#8cf0bd13 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,#8cf0bd13 50%,transparent 50.2%);background-size:34px 34px;opacity:.5}
+.camera-corner{position:absolute;width:19px;height:19px;border-color:#8cf0bd;border-style:solid;z-index:2}
+.corner-tl{top:13px;left:13px;border-width:1px 0 0 1px}.corner-tr{top:13px;right:13px;border-width:1px 1px 0 0}.corner-bl{bottom:13px;left:13px;border-width:0 0 1px 1px}.corner-br{bottom:13px;right:13px;border-width:0 1px 1px 0}
+.camera-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;color:#8cf0bd;text-align:center}
+.camera-lens{font-size:34px;text-shadow:0 0 22px #8cf0bd88;animation:lens-pulse 2s ease-in-out infinite}
+.camera-center strong{font-size:9px;letter-spacing:1.6px}.camera-center small{font-size:7px;color:#78909a;letter-spacing:.8px}
+.camera-rec{position:absolute;top:17px;left:20px;color:#ff7b83;font-size:8px;letter-spacing:1px;display:flex;align-items:center;gap:6px;z-index:3}.camera-rec i{width:6px;height:6px;background:#ff6670;border-radius:50%;box-shadow:0 0 9px #ff6670;animation:rec-blink 1s infinite}
+.camera-timecode{position:absolute;right:20px;bottom:17px;color:#91a6ae;font-size:8px;z-index:3}
+.camera-scanline{position:absolute;z-index:2;left:0;right:0;height:2px;background:#8cf0bd80;box-shadow:0 0 15px #8cf0bd;animation:camera-sweep 3s linear infinite}
+@keyframes camera-sweep{from{top:0}to{top:100%}}@keyframes rec-blink{50%{opacity:.25}}@keyframes lens-pulse{50%{opacity:.45;transform:scale(.9)}}
